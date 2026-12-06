@@ -2,6 +2,20 @@
 
 let
   dotfiles = "${config.home.homeDirectory}/.dotfiles";
+
+  # OpenMono (by Anomaly, the OpenCode team), Nerd Font patched. Not in nixpkgs
+  # or Homebrew yet. Installs as family "OpenMono Nerd".
+  openmono-nerd = pkgs.stdenvNoCC.mkDerivation rec {
+    pname = "openmono-nerd";
+    version = "1.001";
+    src = pkgs.fetchzip {
+      url = "https://github.com/anomalyco/openmono/releases/download/v${version}/OpenMonoNerd-${version}.zip";
+      hash = "sha256-amkYYg7UxD2c70KpXrFATAtILtQ1RGYH+9dMOd/3x9w=";
+    };
+    installPhase = ''
+      install -Dm644 -t $out/share/fonts/truetype ttf/*.ttf
+    '';
+  };
 in
 
 {
@@ -23,8 +37,9 @@ in
     go_1_25   # go compiler + tooling (pinned to 1.25)
     python3   # python interpreter
     python3Packages.ipython  # enhanced python repl
-    # the font everything renders in
+    # fonts: Hack for wezterm, OpenMono for the Herdr app
     nerd-fonts.hack
+    openmono-nerd
   ];
   fonts.fontconfig.enable = true;
   home.sessionVariables.EDITOR = "nvim";
@@ -116,6 +131,22 @@ in
         run rm -rf "$dest"
         run ${pkgs.mkalias}/bin/mkalias "$app" "$dest"
       fi
+    '';
+
+  # Herdr desktop app settings we pin. The app owns the rest of
+  # ~/.config/herdr-app/settings.json (zoom, theme, sizes...), so merge only these:
+  # - font: OpenMono (see openmono-nerd above)
+  # - option_as_alt: Option is Meta in the terminal (like wezterm), including
+  #   Option+E/U/I/N/` that would otherwise start a dead-key accent
+  home.activation.herdrAppSettings =
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      f="$HOME/.config/herdr-app/settings.json"
+      run mkdir -p "$(dirname "$f")"
+      [ -f "$f" ] || echo '{}' > "$f"
+      tmp="$(mktemp)"
+      ${pkgs.jq}/bin/jq '.font = "OpenMono Nerd" | .option_as_alt = "on"' "$f" > "$tmp" \
+        && run cp "$tmp" "$f"
+      rm -f "$tmp"
     '';
 
   # Register local Herdr plugins. Herdr keeps its plugin registry in
