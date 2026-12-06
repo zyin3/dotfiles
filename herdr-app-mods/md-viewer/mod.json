@@ -1,0 +1,14 @@
+{
+  "place": "none",
+  "title": "Markdown",
+  "overlay": { "kind": "dialog", "width": 0.85, "height": 0.8 },
+  "link_handlers": [{ "kind": "file", "pattern": "." }],
+  "palette": [
+    {
+      "title": "Markdown files",
+      "command": "mod.open",
+      "args": { "name": "md-viewer" },
+      "words": "md markdown docs readme preview viewer"
+    }
+  ]
+}

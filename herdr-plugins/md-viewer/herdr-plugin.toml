@@ -1,0 +1,45 @@
+id = "local.md-viewer"
+name = "Markdown viewer"
+version = "0.1.0"
+min_herdr_version = "0.9.0"
+description = "Browse and read rendered markdown files in a Herdr popup, using glow"
+platforms = ["macos", "linux"]
+
+# Bound to prefix+m in home/.config/herdr/config.toml. Opens the file browser rooted at the
+# focused pane's working directory.
+[[actions]]
+id = "browse"
+title = "Browse markdown files"
+contexts = ["workspace"]
+command = ["sh", "md-viewer.sh", "action-browse"]
+
+# Target of the link handler below.
+[[actions]]
+id = "open-link"
+title = "Open markdown link"
+contexts = ["workspace"]
+command = ["sh", "md-viewer.sh", "action-open-link"]
+
+[[panes]]
+id = "browser"
+title = "Markdown"
+placement = "popup"
+width = "90%"
+height = "90%"
+command = ["sh", "md-viewer.sh", "pane-browse"]
+
+[[panes]]
+id = "viewer"
+title = "Markdown"
+placement = "popup"
+width = "90%"
+height = "90%"
+command = ["sh", "md-viewer.sh", "pane-view"]
+
+# Ctrl+click on a file:// link to a markdown file renders it instead of
+# handing it to the OS.
+[[link_handlers]]
+id = "markdown-file"
+title = "Open markdown file"
+pattern = "(?i)^file://[^?#]*\\.(md|markdown|mdx)$"
+action = "open-link"

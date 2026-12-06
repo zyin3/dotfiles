@@ -15,6 +15,7 @@ in
     fzf       # fuzzy finder
     jq        # json on the command line
     yazi      # terminal file manager
+    glow      # markdown renderer (herdr md-viewer plugin)
     lazygit
     neovim
     emacs-macport  # macOS-native Emacs (Yamamoto mac port): smooth scroll, native fullscreen
@@ -72,6 +73,13 @@ in
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/nvim";
   home.file.".config/herdr".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/herdr";
+  # Herdr desktop app mods. Only our own mod folders are linked: the rest of
+  # ~/.config/herdr-app is written by the app. force: the link may already
+  # exist from before this entry.
+  home.file.".config/herdr-app/mods/md-viewer" = {
+    source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/herdr-app-mods/md-viewer";
+    force = true;
+  };
   home.file.".claude/settings.json".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/settings.json";
 
@@ -107,6 +115,20 @@ in
       if [ -e "$app" ]; then
         run rm -rf "$dest"
         run ${pkgs.mkalias}/bin/mkalias "$app" "$dest"
+      fi
+    '';
+
+  # Register local Herdr plugins. Herdr keeps its plugin registry in
+  # ~/.config/herdr/plugins.json (runtime state, gitignored), so link on every
+  # switch; `herdr plugin link` is idempotent and works with no server running.
+  home.activation.linkHerdrPlugins =
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      herdr=/opt/homebrew/bin/herdr
+      if [ -x "$herdr" ]; then
+        for dir in "${dotfiles}"/herdr-plugins/*/; do
+          [ -f "$dir/herdr-plugin.toml" ] || continue
+          run "$herdr" plugin link "$dir" >/dev/null
+        done
       fi
     '';
 

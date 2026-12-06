@@ -17,6 +17,15 @@ copy_mode  = "prefix+y"  # herdr's copy-mode entry key; copy-mode's own internal
 # Empty = pass ctrl+v through to the pane, where Claude Code reads the clipboard itself.
 remote_image_paste = ""
 
+# Markdown viewer plugin (~/.dotfiles/herdr-plugins/md-viewer): browse and read rendered .md
+# files from the focused pane's directory. Ctrl+click on a file:// .md link
+# also opens it.
+[[keys.command]]
+key = "prefix+m"
+type = "plugin_action"
+command = "local.md-viewer.browse"
+description = "browse markdown"
+
 [theme]
 name = "gruvbox"
 auto_switch = false
